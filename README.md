@@ -12,6 +12,45 @@ maw openbot chat "Calliope Oracle" "In one line: who are you?"
 maw openbot delete "Calliope Oracle" --yes
 ```
 
+![OpenBot's own agents, rendered by the app](docs/proof/plush.jpg)
+
+## Proof — every command run for real (OpenBot 0.80.0, 2026-12-01)
+
+Every picture below is the real terminal output or the real app screen from one run. Nothing is mocked.
+The full walk-through is a 200-page book written from these captures.
+
+### One agent's whole life, by hand (~21 s)
+
+| command | real output | the app afterwards |
+|---|---|---|
+| `new` — name, soul, colour, face, model, Local scripts (5.0 s) | ![](docs/proof/30-new.png) | ![](docs/proof/S1-new-calliope.png) |
+| `rename … --oracle` (1.2 s) | ![](docs/proof/32-rename.png) | ![](docs/proof/S2-renamed.png) |
+| `avatar <image>` (3.4 s) | ![](docs/proof/33-avatar.png) | ![](docs/proof/S3-avatar.png) |
+| `chat` over OpenBot's /v1 (reply in 10 s) | ![](docs/proof/34-chat.png) | ![](docs/proof/S4-chat.png) |
+| `avatar --shape 2 --eyes 5 --color Pink` (3.2 s) | ![](docs/proof/36-avatar-face.png) | ![](docs/proof/S5-face.png) |
+| `delete` dry run, then `--yes` (1.5 s) | ![](docs/proof/37-delete-dry.png) ![](docs/proof/38-delete-yes.png) | ![](docs/proof/S6-after.png) |
+
+The New agent page that `new` fills in — OpenBot has a real field for the soul:
+
+![New agent page](docs/proof/S0-new-page.png)
+
+### Claude Code and Codex run the same 8 steps by themselves
+
+| | real output |
+|---|---|
+| Claude Code (`claude -p`), Hermes — 8/8 in 45.5 s | ![](docs/proof/50-claude-life.png) |
+| Codex (`codex exec`), Thor — 8/8 in 75.0 s, 30,968 tokens | ![](docs/proof/52-codex-life.png) |
+
+### Honest failures and checks
+
+| | real output |
+|---|---|
+| `access --local-scripts off`, then `chat` refuses and says how to fix it | ![](docs/proof/35-access-off.png) |
+| default model's provider not signed in — `new` says so and cancels | ![](docs/proof/43-new-claude.png) |
+| the bundled `openbot-cli` sees the same agents (it has no create/rename/avatar/delete) | ![](docs/proof/28-obcli-list.png) ![](docs/proof/29-obcli-run.png) |
+| `bun run check` — tsc clean, 12 pass | ![](docs/proof/08-check.png) |
+| `maw openbot --help` | ![](docs/proof/03-help.png) |
+
 ## How it reaches the app
 
 | part | route |
