@@ -24,7 +24,7 @@ interface Form { create: Pt; disabled: boolean; name: Pt | null; nameValue: stri
 export async function run(log: (s: string) => void, args: string[]) {
   const pos = positionals(args, ["--soul", "--soul-file", "--color", "--face", "--model"]);
   const modelArg = flagValue(args, "--model");
-  if (!pos[0]) { log('usage: maw openbot new <name> [--oracle] [--soul "<text>" | --soul-file <path>] [--color <c>] [--face 1-12] [--model <m>]'); return 2; }
+  if (!pos[0]) { log('usage: maw openbot new <name> [--oracle] [--soul "<text>" | --soul-file <path>] [--color <c>] [--face 1-12] [--model <m>] [--local-scripts]'); return 2; }
   const name = args.includes("--oracle") ? oracleName(pos.join(" ")) : pos.join(" ").trim();
   const soulFile = flagValue(args, "--soul-file");
   const soul = soulFile ? readFileSync(soulFile, "utf8").trim() : (flagValue(args, "--soul") ?? "");
@@ -77,8 +77,15 @@ export async function run(log: (s: string) => void, args: string[]) {
     if (check.disabled) throw new Error('"Create agent" is disabled');
     await cdp.clickAt(check.create.x, check.create.y);
 
-    const row = await waitFor(() => findRow(cdp, name), 10000);
-    if (!row) throw new Error(`no "${name}" row 10 s after Create`);
+    // "Connect <Provider> to continue." shows only AFTER Create is pressed (capture 43, 2026-12-01): watch for it
+    // while waiting for the row, and leave the page with Cancel so the next command starts clean
+    const row = await waitFor(async () => (await findRow(cdp, name)) ?? ((await cdp.ev<string | null>(connectNeededExpr)) ? "connect" : null), 10000);
+    if (row === "connect" || !row) {
+      const why = (await cdp.ev<string | null>(connectNeededExpr)) ?? `no "${name}" row 10 s after Create`;
+      await clickLabel(cdp, "Cancel", "button", 1500);
+      log(`not created: ${why}${why.startsWith("Connect") ? ` (model ${model}) — pick a connected model with --model, e.g. --model GPT-6-Luna` : ""}`);
+      return 1;
+    }
     log(`created: ${name}`);
     if (soul) log(`soul: ${soul.split("\n")[0].slice(0, 100)}${soul.length > 100 || soul.includes("\n") ? "…" : ""} (${soul.length} chars, in "What should this agent help with?")`);
     if (color || face) log(`avatar: ${color ?? "automatic colour"}, face ${face ?? 1}`);
