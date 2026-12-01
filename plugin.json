@@ -1,0 +1,18 @@
+{
+  "name": "openbot",
+  "version": "26.12.01-1",
+  "entry": "./index.ts",
+  "sdk": "^1.0.0",
+  "description": "OpenBot desktop app from the terminal — agents, new, rename, avatar, chat, delete over the app's local CDP port and /v1 API",
+  "author": "nat-build-with-oracle",
+  "capabilities": ["fs:read", "fs:write", "net:loopback"],
+  "cli": {
+    "command": "openbot",
+    "aliases": ["ob"],
+    "help": "maw openbot <status|launch|agents|new|rename|avatar|chat|delete> — OpenBot agents from the terminal"
+  },
+  "weight": 50,
+  "runtime": "bun-dev",
+  "license": "MIT",
+  "schemaVersion": 1
+}
